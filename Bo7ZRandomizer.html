@@ -1,0 +1,6287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Black Ops 7 Zombies Loadout Randomizer</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#121212;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+
+.container{
+    width:900px;
+    max-width:95%;
+    background:#1d1d1d;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 0 25px rgba(0,0,0,.5);
+}
+
+
+h1{
+    text-align:center;
+    color:#ff9d00;
+}
+
+
+button{
+    width:100%;
+    padding:15px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    background:#ff9d00;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+
+button:hover{
+    transform:scale(1.02);
+}
+
+
+.tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+
+.tabs button{
+    flex:1;
+}
+
+
+.card{
+    margin-top:20px;
+    background:#2b2b2b;
+    padding:15px;
+    border-radius:10px;
+}
+
+
+.result{
+    font-size:18px;
+    line-height:1.8;
+}
+
+
+.weapon{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#333;
+    margin:5px 0;
+    padding:10px;
+    border-radius:5px;
+}
+
+
+.weapon input{
+    transform:scale(1.3);
+}
+
+
+.category-title{
+    color:#ff9d00;
+    margin-top:20px;
+}
+
+
+.settings-search{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px 15px;
+    font-size:16px;
+    border:2px solid #ff9d00;
+    border-radius:10px;
+    background:#2b2b2b;
+    color:white;
+    margin-bottom:15px;
+}
+
+
+.settings-search:focus{
+    outline:none;
+    background:#333;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>🧟 Black Ops 7 Zombies Randomizer</h1>
+
+
+
+<div class="tabs">
+
+<button onclick="openTab('randomizer')">
+🎲 Randomizer
+</button>
+
+<button onclick="openTab('settings')">
+⚙️ Settings
+</button>
+
+</div>
+
+
+
+
+<div id="randomizer">
+
+
+<button onclick="roll()">
+🎲 Generate Loadout
+</button>
+
+
+<div class="card">
+
+<div id="output" class="result">
+
+Press generate to roll a loadout.
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+
+
+<div id="settings" style="display:none;">
+
+
+<div class="card">
+
+
+<h2>⚙️ Randomizer Settings</h2>
+
+
+<input
+type="text"
+id="settingsSearch"
+class="settings-search"
+placeholder="🔍 Search settings..."
+oninput="filterSettings(this.value)"
+>
+
+
+<div id="settingsMenu"></div>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+<script>
+
+
+const weaponCategories = {
+
+
+"Assault Rifles":[
+
+"Voyak KT-3",
+"AK-27",
+"AN-94",
+"MXR-17",
+"M15 MOD 0",
+"Maddox RFB",
+"MK35 ISR",
+"EGRT-17",
+"Peacekeeper Mk1",
+"X9 Maverick",
+"VX Compact",
+"DS20 Mirage"
+
+],
+
+
+"SMGs":[
+
+"VST",
+"Kogot-7",
+"Razor 9mm",
+"Ryden 45K",
+"MPC-25",
+"Sturmwolf 45",
+"Carbon 57",
+"RK-9",
+"CBRS-3",
+"REV-46",
+"Dravec 45"
+
+],
+
+
+"Shotguns":[
+
+"M10 Breacher",
+"Echo 12",
+"Akita",
+"SG-12"
+
+],
+
+
+"LMGs":[
+
+"MK.78",
+"XM325",
+"Sokol 545"
+
+],
+
+
+"Marksman Rifles":[
+
+"M8A1",
+"M34 Novaline",
+"Warden 308",
+"Swordfish A1",
+"KRS-7.62"
+
+],
+
+
+"Sniper Rifles":[
+
+"Shadow SK",
+"VS Recon",
+"XR-3 Ion",
+"Hawker HX",
+"Strider 300"
+
+],
+
+
+"Pistols":[
+
+"1911",
+"CODA-9",
+"Jager 45",
+"Velox 5.7"
+
+],
+
+
+"Launchers":[
+
+"AAROW 109",
+"A.R.C. M1"
+
+],
+
+
+"Specials":[
+
+"Grimhawk",
+"siren",
+"GDL Havoc",
+"NX RAVAGER"
+
+]
+
+
+};
+const melee = [
+
+"Knife",
+"Executioner's Duet",
+"H311-Saw",
+"Ballistic Knife",
+"Flatline Mk2",
+"Katana"
+
+];
+
+
+const fieldUpgrades = [
+
+"Aether Shroud",
+"Frenzied Guard",
+"Healing Aura",
+"Energy Mine",
+"Frost Blast",
+"Tesla Storm",
+"Toxic Growth",
+"Mister Peeks",
+"Wild Fire",
+"Dark Flare"
+
+];
+
+
+const tacticals = [
+
+"Stim",
+"Decoy",
+"Psych Grenade",
+"Hunter Bot",
+"Smoke Grenade",
+"Stun Grenade",
+"Shock Charge"
+
+];
+
+
+const lethals = [
+
+"Frag",
+"Semtex",
+"Cluster Grenade",
+"Molotov",
+"C4",
+"Point Turret",
+"Combat Axe",
+"Impact Grenade",
+"Thermo Grenade"
+
+];
+
+
+
+// GobbleGum rarity categories
+
+const gobblegumCategories = {
+
+
+"Rare":[
+
+"Anywhere But Here",
+"Arsenal Accelerator",
+"Cache Back",
+"Kill Joy",
+"Shields Up",
+"Temporal Gift",
+"Turncoat",
+"Stock Option",
+"Power Keg",
+"Tactical Diffusion",
+"Aftertaste"
+
+],
+
+
+"Epic":[
+
+"Elemental Exposure",
+"Respin Cycle",
+"Dead Drop",
+"Requipment",
+"Who's Keeping Score",
+"Free Fire",
+"Exit Strategy",
+"Power Vacuum",
+"Profit Sharing",
+"Explosive Flourish",
+"Soda Fountain",
+"Nowhere But Here"
+
+],
+
+
+"Legendary":[
+
+"Idle Eyes",
+"Wall Power",
+"Hellping Hound",
+"Flavor Hex",
+"Immolation Liquidation",
+"Support Group",
+"Round Off",
+"Phoenix Up",
+"Modified Chaos",
+"On The House",
+"Wall To Wall Clearance",
+"Crate Power",
+"Armor Gettin'"
+
+],
+
+
+"Ultra":[
+
+"Perkaholic",
+"Wonderbar!",
+"Gift Card",
+"Time Out",
+"Near Death Experience",
+"Reign Drops",
+"Hidden Power"
+
+]
+
+
+};
+
+
+
+// Weapon attachments - keyed by weapon name, then by attachment slot/category.
+// Only weapons/categories with real data show up in the randomizer and settings.
+
+const attachmentsByWeapon = {
+
+
+"AN-94":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"VAS 5.56 Suppressor",
+"Redwell 5.56 Compensator",
+"RL-5.56 Brake",
+"Titan-R 5.56 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"15\" MFS Triumvirate Barrel",
+"18.5\" Aphellon Barrel",
+"16\" Hoarfrost Barrel",
+"14.3\" LTI Petrel Barrel",
+"15\" Benthic Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"VAS Convergence Foregrip",
+"Ironhold Angled Grip",
+"Lateral Precision Grip",
+"Respire Handstop",
+"Strider Handstop",
+"M335-X Frag",
+"M335-X Cloak",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"Flowguard Foregrip"
+
+],
+
+
+"Magazine":[
+
+"Valens Extended Mag",
+"Vernal Flip Mag",
+"Rexford Extended II",
+"Duma Quick Mag"
+
+],
+
+
+"Rear Grip":[
+
+"Albatross Quick Grip",
+"Liminal Grip",
+"Buller-625 Grip",
+"Bowen Umbral Grip",
+"Chatham Control Grip"
+
+],
+
+
+"Stock":[
+
+"Pro-Am Mobility Stock",
+"Redwell Austral Stock",
+"Pelagic Stock",
+"Reverle Tactical Stock",
+"Trammel Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"2mW Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"5mW Lockstep Laser"
+
+],
+
+
+"Fire Mods":[
+
+"Bolt Carrier Group",
+"Buffer Spring",
+"5.45 FMJ",
+"5.45 Overpressured"
+
+]
+
+
+},
+
+
+"VX Compact":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"Redwell Shade-X Suppressor",
+"LTI Stentorian Brake",
+"VAS 5.56 Suppressor",
+"Redwell 5.56 Compensator",
+"RL-5.56 Brake",
+"Titan-R 5.56 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"15\" Bowen Elara Barrel",
+"14.3\" Redwell Ascent",
+"13\" Promontory Barrel",
+"11.5\" R-Vault Barrel",
+"12.6\" LTI Volute Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"Vitalize Handstop",
+"Lateral Precision Grip",
+"EAM Lightpath Foregrip",
+"M335-X Frag",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"M335-X Cloak",
+"Flowguard Foregrip",
+"Respire Handstop",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Magazine":[
+
+"Inclination Extended Mag",
+"Junket Fast Mag",
+"Acclivity Extended Mag II",
+"MFS Impetus Fast Mag"
+
+],
+
+
+"Rear Grip":[
+
+"LTI Hutch Quick Grip",
+"Gallant Stride Grip",
+"LTI Bulford Grip",
+"Dobbins Grip",
+"Trion Grip"
+
+],
+
+
+"Stock":[
+
+"Requite Stability Stock",
+"Cressida Mix Stock",
+"Fulmen Aim Stock",
+"Lactic Light Stock",
+"Gravix Spread Stock"
+
+],
+
+
+"Laser":[
+
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"VAS Precision Shift Laser",
+"LTI SwiftPoint Laser",
+"EMT3 Agile Laser"
+
+],
+
+
+"Fire Mods":[
+
+"5.7x28mm Overpressured",
+"5.7x28mm FMJ",
+"Bolt Carrier Group",
+"Recoil Sync Unit"
+
+]
+
+
+},
+
+
+"Voyak KT-3":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"SWF Tishina-11",
+"EMT3 Compensator",
+"Eclipse 7.62 Brake",
+"EMT3 Ported-70",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"20\" Danko Barrel",
+"19.2\" Greaves-C5 Barrel",
+"15\" Bowen Dualist Barrel",
+"14\" Hawker Fervor Barrel",
+"17.6\" LTI Grav-4 Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"Force Stabilizer Handstop",
+"Ironhold Angled Grip",
+"Respire Handstop",
+"Strider Handstop",
+"Sapper Guard Handstop",
+"M335-X Frag",
+"M335-X Cloak",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Magazine":[
+
+"Lineguard Casket Mag",
+"Slipjoint Flip Mag",
+"SK-Garrison Drum",
+"Lancing Feather Mag"
+
+],
+
+
+"Rear Grip":[
+
+"Crisis-Q Grip",
+"Initiator Grip",
+"Path Net Grip",
+"Pleated Grip",
+"Targil Luster Grip"
+
+],
+
+
+"Stock":[
+
+"Ridgeway Pad",
+"Bowen Tread Pad",
+"V-Last Control Pad",
+"EMT3 Noco Pad",
+"Contorso Pad"
+
+],
+
+
+"Laser":[
+
+"MFS Anti-Dispersion Module",
+"Convergence Box Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"2mW Adaptive Tactical Laser"
+
+],
+
+
+"Fire Mods":[
+
+"Bolt Carrier Group",
+"7.62 Soviet Overpressured",
+"Buffer Spring",
+"7.62 Soviet FMJ"
+
+]
+
+
+},
+
+
+"MK35 ISR":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"VAS 5.56 Suppressor",
+"Redwell 5.56 Compensator",
+"RL-5.56 Brake",
+"Titan-R 5.56 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"18.7\" Bowen Alleron Barrel",
+"17.9\" PN-Cursus Barrel",
+"15.3\" Weaver-2R Barrel",
+"16.5\" Greaves Bellum Barrel",
+"17\" LTI Firetail Barrel",
+"14\" MFS Nightfall Suppressor",
+"14\" Nightfall Suppressed Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"VAS Convergence Foregrip",
+"H-Lock Foregrip",
+"Axis Shift Vertical Foregrip",
+"Enhance-32 Handstop",
+"M335-X Frag",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"Envoy Foregrip",
+"M335-X Cloak",
+"Strider Handstop"
+
+],
+
+
+"Magazine":[
+
+"Gen-X04 Extended Mag",
+"Siskin Flip Mag",
+"Bowen Siren Drum",
+"Libate-RT Fast Mag"
+
+],
+
+
+"Rear Grip":[
+
+"R-V2 Quick Grip",
+"Sarsen Sprint Grip",
+"Patchwork Stability Grip",
+"Verdugo Brigand Grip",
+"VAS Knave Control Grip"
+
+],
+
+
+"Stock":[
+
+"Courser Light Stock",
+"Greaves Cassin Stock",
+"EAM Stentor Tac Stock",
+"Forager Hybrid Stock",
+"Bowen ST-Move Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"2mW Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"5mW Lockstep Laser",
+"3mW Motion Strike Laser"
+
+],
+
+
+"Fire Mods":[
+
+"Bolt Carrier Group",
+"Buffer Spring",
+"5.56 NATO FMJ",
+"5.56 NATO Overpressured"
+
+]
+
+
+},
+
+
+"Peacekeeper Mk1":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"K&S Compensator",
+"K&S Stalker 57-X",
+"Kühn Ported Comp",
+"Monolithic Suppressor",
+"K&S Brake-2B"
+
+],
+
+
+"Barrel":[
+
+"23.5\" Longbow Barrel",
+"25\" EAM Heavy Barrel",
+"14.5\" E7-Cuff Barrel",
+"19.4\" Stimulus Barrel",
+"21\" DF-3 Merge Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"Lateral Precision Grip",
+"M335-X Tempest",
+"Enhance-32 Handstop",
+"Sentry Pro Handstop",
+"M335-X Frag",
+"Quickstep Foregrip",
+"M335-X Cloak",
+"EAM Steady-90 Grip",
+"M335-X Drill Charge",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Magazine":[
+
+"Vulcan Reach Extension",
+"Snap Switch Magazines",
+"ReconClip Speed Mag",
+"Barrage Extended Mag"
+
+],
+
+
+"Rear Grip":[
+
+"DiveEdge-7 Grip",
+"Rapid-Lock Grip",
+"EAM Dashfire Grip",
+"Kinetix-Mk 1 Grip",
+"Accordance Grip"
+
+],
+
+
+"Stock":[
+
+"MFS Counterforce-C1 Stock",
+"Vagrant-93 Stock",
+"Pathfinder-Skel Stock",
+"Swift-B Guard Stock",
+"EAM Blitzfire Stock"
+
+],
+
+
+"Laser":[
+
+"EAM ScatterLine Laser",
+"LTI SwiftPoint Laser",
+"Redwell Tactical Laser",
+"EMT3 Agile Laser",
+"VAS Precision Shift Laser"
+
+],
+
+
+"Fire Mods":[
+
+"5.7x28mm Overpressured",
+"Buffer Spring",
+"5.7x28mm FMJ",
+"Bolt Carrier Group"
+
+]
+
+
+},
+
+
+"DS20 Mirage":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"VAS 5.56 Suppressor",
+"Redwell 5.56 Compensator",
+"RL-5.56 Brake",
+"Titan-R 5.56 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"20\" Rupture Barrel",
+"18.9\" Westerlies Barrel",
+"16\" Redwell JX-201 Barrel",
+"14.2\" Winged Barrel",
+"17.1\" Abdicator Barrel"
+
+],
+
+
+"Magazine":[
+
+"Andean Extended Mag",
+"Pinion Flip Mags",
+"Griffon Reserve Extended Mag",
+"DeltaCruise Fast Mag"
+
+],
+
+
+"Underbarrel":[
+
+"Mirage Tandem Launcher",
+"VAS Convergence Foregrip",
+"Force Stabilizer Handstop",
+"Ironhold Angled Grip",
+"Respire Handstop",
+"Strider Handstop",
+"Sapper Guard Handstop",
+"DS20 Mirage Dual Fire Kit"
+
+],
+
+
+"Rear Grip":[
+
+"Needletail Grip",
+"Ulysses Grip",
+"Viceroy Grip",
+"A1-C Control Grip",
+"Picket Stability Grip"
+
+],
+
+
+"Stock":[
+
+"Assault Division Stock",
+"Redwell Carrion Stock",
+"Weighted Stock",
+"Stratagem Tight Stock",
+"Trunk Mix Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"1mW Instinct Laser Array",
+"5mW Lockstep Laser",
+"3mW Motion Strike Laser",
+"2mW Adaptive Tactical Laser"
+
+],
+
+
+"Fire Mods":[
+
+"5.56 NATO Overpressured",
+"Recoil Sync Unit",
+"5.56 NATO FMJ",
+"Bolt Carrier Group"
+
+]
+
+
+},
+
+
+"X9 Maverick":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"Defense-H Suppressor",
+"Hawker-473 Compensator",
+"NovaBurst Brake",
+"Hawker Slant Hybrid",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"14.6\" MFS Pulse Load+ Barrel",
+"17.6\" Chiral-O2 Barrel",
+"14.9\" Tourville Sprint Barrel",
+"16\" OS-Density Barrel",
+"19.5\" Shroud Barrel",
+"X9 Maverick Javelin Assembly"
+
+],
+
+
+"Underbarrel":[
+
+"H-Lock Foregrip",
+"Lateral Precision Grip",
+"Enhance-32 Handstop",
+"EAM Steady-90 Grip",
+"M335-X Frag",
+"M335-X Drill Charge",
+"M335-X Cloak",
+"Quickstep Foregrip",
+"M335-X Tempest",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Rear Grip":[
+
+"Pillory Grip",
+"Vented-HKR Grip",
+"Granulated OM1 Grip",
+"Celestial Grip",
+"Daedalus Grip"
+
+],
+
+
+"Stock":[
+
+"Ethereal Wave Stock",
+"Strider Overstep Stock",
+"Specter-X Guard Stock",
+"Hawker Skeleton Stock",
+"HO1-90 Full Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"5mW Lockstep Laser",
+"2mW Adaptive Tactical Laser"
+
+],
+
+
+"Fire Mods":[
+
+"4.73 Caseless Overpressured",
+"Buffer Spring",
+"4.73 Caseless FMJ",
+"Bolt Carrier Group"
+
+]
+
+
+},
+
+
+"AK-27":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"SWF Tishina-11",
+"EMT3 Compensator",
+"Eclipse 7.62 Brake",
+"EMT3 Ported-70",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"AK-27 Battle-Scar Conversion Kit",
+"18.2\" Vostok Extended Barrel",
+"17\" Bystro Speed Barrel",
+"16.3\" SWF Tumult Barrel",
+"14\" Prism Light Barrel",
+"17.6\" Vandal Heavy Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"Ironhold Angled Grip",
+"Lateral Precision Grip",
+"Respire Handstop",
+"Strider Handstop",
+"Flowguard Foregrip",
+"M335-X Frag",
+"M335-X Cloak",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Magazine":[
+
+"Epitaph Extended Mag",
+"Riker Flip Mag",
+"Saber Pack Heavy Drum",
+"IronDivide Fast Mag"
+
+],
+
+
+"Comb":[
+
+"Lithe Riser",
+"Caliban Light Comb",
+"Kronos Heavy Comb",
+"Garin Variable Comb",
+"Pugil Control Comb"
+
+],
+
+
+"Rear Grip":[
+
+"Lithe Thin Grip",
+"Dictum Light Grip",
+"Kronos Heavy Grip",
+"Garin Advanced Grip",
+"Czar Control Grip"
+
+],
+
+
+"Stock":[
+
+"Caliban Light Stock",
+"Viktor-7R Stock",
+"Pugil Heavy Stock",
+"Prodigal Skeleton Stock",
+"SWF-62 Variable Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"1mW Pulse Laser",
+"3mW Motion Strike Laser",
+"5mW Lockstep Laser",
+"Adaptive Tactical Laser"
+
+],
+
+
+"Fire Mods":[
+
+"7.62 Soviet Overpressured",
+"Buffer Spring",
+"7.62 Soviet FMJ",
+"Enhanced Cycle System"
+
+]
+
+
+},
+
+
+"EGRT-17":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"EAM Ibis Suppressor",
+"Lattice Compensator",
+"EAM Finset Brake",
+"Tiling Muzzle",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"20.7\" Hawker NAP-3 Barrel",
+"19.1\" XR-Compulsion Barrel",
+"17.9\" EAM Planar Barrel",
+"14.6\" LTI Verdin Barrel",
+"16.5\" Bowen Resistor Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"Sentry Pro Handstop",
+"Bowen Sentry Foregrip",
+"Enhance-32 Handstop",
+"Quickstep Foregrip",
+"EAM Steady-90 Grip",
+"M335-X Frag",
+"M335-X Cloak",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Magazine":[
+
+"EAM Acute Mag",
+"Verto Flip Mag",
+"Fuel Cell-X3 Mag",
+"EAM Nova-Slim Mag"
+
+],
+
+
+"Rear Grip":[
+
+"EAM Capacitor Grip",
+"Fervid Grip",
+"Bowen Dampener Grip",
+"LTI Diode Grip",
+"Nanite Grip"
+
+],
+
+
+"Stock":[
+
+"Saker Speed Stock",
+"Elder Sidestep Stock",
+"Frigate Control Stock",
+"Aura Bloom Stock",
+"EAM Tatter Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"2mW Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"5mW Lockstep Laser"
+
+],
+
+
+"Fire Mods":[
+
+"MFS Heated Echo Rounds",
+"Bolt Carrier Group",
+"Buffer Springs"
+
+]
+
+
+},
+
+
+"Maddox RFB":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"VAS 5.56 Suppressor",
+"Redwell 5.56 Compensator",
+"RL-5.56 Brake",
+"Titan-R 5.56 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"24\" Assemblage Barrel",
+"21\" Turbine Booster Barrel",
+"17\" Perfidy-75 Barrel",
+"15\" Aviary Light Barrel",
+"19\" Virtuous-Op Barrel",
+"13\" MFS Echo-Fire Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"H-Lock Foregrip",
+"VAS Drift Lock Foregrip",
+"Enhance-32 Handstop",
+"Quickstep Foregrip",
+"EAM Steady-90 Grip",
+"M335-X Frag",
+"M335-X Cloak",
+"M335-X Tempest",
+"M335-X Drill Charge",
+"VAS Convergence Foregrip"
+
+],
+
+
+"Magazine":[
+
+"Billing Extended Mag",
+"Plumage Fast Mag",
+"Mandible Extended Mag",
+"ScarletFront Fast Mags"
+
+],
+
+
+"Rear Grip":[
+
+"Faraday Quick Grip",
+"Harlequin Grip",
+"Horus Accuracy Grip",
+"Hallux Mix Grip",
+"VAS Spire Grip"
+
+],
+
+
+"Stock":[
+
+"Voltaic Light Stock",
+"Rout Stride Stock",
+"Furrow Control Stock",
+"VAS Throng Stock",
+"Migrate Mix Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"2mW Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"5mW Lockstep Laser"
+
+],
+
+
+"Fire Mods":[
+
+"5.56 NATO FMJ",
+"Bolt Carrier Group",
+"5.56 NATO Overpressured",
+"Buffer Spring"
+
+]
+
+
+},
+
+
+"MXR-17":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"Greaves Ti-762",
+"Redwell-90 Compensator",
+"Redwell 7.62 Brake",
+"Titan-R 7.62 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"18\" Sterling-G Barrel",
+"15\" Wraith Barrel",
+"20\" Imperial Barrel",
+"17\" Greaves Scourge Barrel",
+"18\" Rift-M7 Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"VAS Convergence Foregrip",
+"Quickstep Foregrip",
+"Sentry Pro Handstop",
+"M335-X Frag",
+"Lateral Precision Grip",
+"M335-X Tempest",
+"Enhance-32 Handstop",
+"M335-X Cloak",
+"EAM Steady-90 Grip",
+"M335-X Drill Charge"
+],
+
+
+"Magazine":[
+
+"MFS Semi-Auto Fast Mag",
+"Vault Extended Mag",
+"TwinPack Flip Mags",
+"Rhodes Drum Mag"
+],
+
+
+"Rear Grip":[
+
+"Celerity Grip",
+"Bell-H81 Grip",
+"Virgil-XI Grip",
+"Aria Assail Grip",
+"Fissure Grip"
+
+],
+
+
+"Comb":[
+
+"Bell-H81 Comb",
+"Celerity Comb",
+"Fissure Comb",
+"Virgil-XI Comb",
+"Aria Assail Comb"
+
+],
+
+
+"Stock":[
+
+"Greaves Covenant Stock",
+"Winch Stock",
+"Gait-Lux Stock",
+"Skeletal Stock",
+"VAS TH-09 Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"2mW Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"5mW Lockstep Laser",
+"3mW Motion Strike Laser"
+
+],
+
+
+"Fire Mods":[
+
+"Recoil Sync Unit",
+"7.62 NATO Overpressured",
+"Bolt Carrier Group",
+"7.62 NATO FMJ"
+
+]
+
+
+},
+
+
+"M15 MOD 0":{
+
+
+"Optic":[
+"FANG HoverPoint ELO",
+"LTI Mini",
+"VAS MicroFlex",
+"Lethal Tools ELO",
+"EAM Micro Dot",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"Greaves Red Dot",
+"K&S Slim Reflex",
+"EAM xL Reflex",
+"EAM xL Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Solaris Holo-IR",
+"Kepler T-Range Holo",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrsmaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"RistRauch 7x",
+"VAS Strix 6x Thermal"
+],
+
+
+"Muzzle":[
+
+"Redwell 5.56 Compensator",
+"VAS 5.56 Suppressor",
+"RL-5.56 Brake",
+"Titan-R 5.56 Compensator",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"20\" Delta-F2 Barrel",
+"18\" Bowen Watchtower Barrel",
+"15\" Mirage Light Barrel",
+"16.5\" Fusion Barrel",
+"16\" Reticulated Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"Ironhold Angled Grip",
+"M335-X Frag",
+"Enhance-32 Handstop",
+"M335-X Cloak",
+"Axis Shift Vertical",
+"EAM Steady-90 Grip",
+"Quickstep Foregrip",
+"M335-X Drill Charge",
+"M335-X Tempest"
+
+],
+
+
+"Magazine":[
+
+"Backline Flip Mags",
+"Mayday Extended Mag",
+"Nomad Reserve Fast Mag",
+"Bowen Bulwark Mag"
+
+],
+
+
+"Rear Grip":[
+
+"Contour Grip",
+"Peregrine Grip",
+"Contraband Grip",
+"Hexcut Grip",
+"Caravan-H2 Grip"
+
+],
+
+
+"Stock":[
+
+"Telescopic Stock",
+"Bowen Linchpin Stock",
+"Wander-3V Stock",
+"Ultralight Tactical Stock",
+"Intervention Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"Adaptive Tactical Laser",
+"5mW Lockstep Laser",
+"3mW Motion Strike Laser",
+"1mW Instinct Laser Array"
+
+],
+
+
+"Fire Mods":[
+
+"5.56 NATO Overpressured",
+"Buffer Spring",
+"Bolt Carrier Group",
+"MFS 5.56 NATO FMJ"
+
+]
+
+
+},
+
+"VST":{
+
+    "Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+    ],
+
+    "Muzzle":[
+	"LTI Stenorian Brake",
+	"Redwell Shade-X Suppressor",
+	"Bowen .45 Suppressor",
+	"Hawker Stabilizer Mk2",
+	"Hawker Hybrid .45",
+	"Hawker Series 45",
+	"Monolithic Suppressor"
+    ],
+
+    "Barrel":[
+	"14\" LTI Expedition Barrel",
+	"9.7\" Enmity Barrel",
+	"12.5\" Hawker Broach Barrel",
+	"11\" Ursine Barrel",
+	"10.5\" Bowen Conquer Barrel"
+    ],
+
+    "Underbarrel":[
+	"VAS Convergence Foregrip",
+	"EAM Lightpath Foregrip",
+	"Respire Handstop",
+	"Vitalize Handstop",
+	"Lateral Precision Grip",
+	"EAM Steady 90 Grip"
+    ],
+
+    "Magazine":[
+	"MFS Kodiak Extended Mag",
+	"MFS Sol Fast Mag",
+	"MFS Glacial Extended Mag",
+	"Amplify Extended Mag 1",
+	"Divest Fast Mag",
+	"Avarice Extended Mag 2"
+    ],
+
+    "Rear Grip":[
+	"Solace Quick Aim Grip",
+	"VAS Sustenance Grip",
+	"Pillion Ready Grip",
+	"LTI Coalesce Grip",
+	"Quiver Control Grip"
+    ],
+
+    "Stock":[
+	"LTI Stern Aim Pad",
+	"VAS Blench Pad",
+	"Hawker Cub 55 Pad",
+	"Suffuse Tactical Pad",
+	"Clench 01 Grip",
+	"Akimbo VST"
+    ],
+	
+	"Laser":[
+	"VAS Precision Shift Laser",
+	"EMT3 Agile Laser",
+	"EAM ScatterLine Laser",
+	"Redwell Tactical Laser",
+	"LTI SwiftPoint Laser"
+	],
+
+    "Fire Mods":[
+	"MFS 5.56M Defense Conversion",
+	"Bolt Carrier Group",
+	"9mm Parabellum Overpressured",
+	"Buffer Springs",
+	"9mm Parabellum FMJ"
+    ]
+
+},
+
+"Kogot-7": {
+
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"SWF Tishina-11",
+"Hawker Series 45",
+"Hawker-9 Brake",
+"Monolithic Suppressor",
+"Hawker Ported Comp"
+],
+
+"Barrel":[
+"13.5\" Canis-05 Barrel",
+"11.7\" Cinerous Barrel",
+"8.5\" Targil Hock-XR Barrel",
+"10.2\" TZ-Incisor Barrel",
+"9\" EMT3 Solera Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"VAS Drift Lock Foregrip",
+"Vitalize Handstop",
+"Respire Handstop",
+"EAM Lightpath Foregrip",
+"EAM Steady-90 Grip"
+],
+
+"Magazine": [
+"Fortune Extended Mag",
+"Caper Speed Mag",
+"Vex Expanse Mag",
+"Welkin Fast Mag"
+],
+
+"Rear Grip": [
+"Spotted Agile Grip",
+"Rhinebeck Grip",
+"EMT3 Vulpine Grip",
+"Remedy Light Grip",
+"Balter Control Grip"
+],
+
+"Stock": [
+"MFS Kogot-7 Akimbo",
+"Targil Orbiter Stock",
+"EMT3 Radix Stock",
+"Cinder Stock",
+"F7-Howl Stock",
+"Malalse-64 Stock"
+],
+
+"Laser": [
+"Convergence Box Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"2mW Adaptive Tactical Laser",
+"5mw Lockstep Laser"
+],
+
+"Fire Mods": [
+"9x21mm Overpressured",
+"Buffer Spring",
+"9x21mm FMJ",
+"Bolt Carrier Group"
+],
+
+},
+
+"Echo 12":{
+
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"Kepler-Pro Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves Accuspot 3x"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"Dual Clone Suppressor",
+"Echo Modified Choke",
+"Twin Dampener",
+"Binary Echo Choke",
+"Monolithic Suppressor"
+
+],
+
+
+"Barrel":[
+
+"18.7\" Magellan Dual Barrel",
+"16.1\" Proton Barrel",
+"15\" Ghostline Barrel",
+"17.3\" Nero-Twin Barrel",
+"18\" MFS Greyhound Barrel"
+
+],
+
+
+"Magazine":[
+
+"Greaves Fortrex Drum",
+"VAS BravoTap Drum"
+
+],
+
+
+"Rear Grip":[
+
+"Phantom-17 Grip",
+"EAM Ignition Grip",
+"Harbinger Grip",
+"Traverse Grip",
+"Axel Control Grip"
+
+],
+
+
+"Stock":[
+
+"Greaves Stalker Stock",
+"Extraction Stock",
+"Bowen Defender Stock",
+"Scatterproof Stock",
+"EAM Stonewall Stock"
+
+],
+
+
+"Laser":[
+
+"Convergence Box Laser",
+"2mW Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"5mW Lockstep Laser"
+
+],
+
+
+"Fire Mods":[
+
+"Turnkey Rapid Drum",
+"12 Gauge Slug",
+"Recoil Sync Unit",
+"12 Gauge Dragon's Breath",
+"Echo-12 Backlash Launcher"
+
+]
+
+
+},
+
+"Akita":{
+
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"Kepler-Pro Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves Accuspot 3x"
+],
+
+
+"Muzzle":[
+
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"Akita Full Bore-12",
+"Monolithic Suppressor",
+"HKO Suppressor",
+"Phantasm 12G Brake",
+"Fang Modified Choke"
+
+],
+
+
+"Barrel":[
+
+"14\" Retriever Hunt Barrel",
+"12\" Security Cipher Barrel",
+"10.3\" Lightpad Strike Barrel",
+"9.4\" Phobos Heavy Barrel",
+"10\" Splice Mix Barrel"
+
+],
+
+
+"Underbarrel":[
+
+"VAS Convergence Foregrip",
+"Zero Shift Handstop",
+"Force Stabilizer Handstop",
+"Strider Handstop",
+"Sapper Guard Handstop"
+
+],
+
+
+"Magazine":[
+
+"Shell Carrier Extended I",
+"Bulk Feed Extended II",
+"Bravo Speed Rack",
+"Thinpoint Fast Mag"
+
+],
+
+
+"Rear Grip":[
+
+"Pioneer Blaze Grip",
+"Stippled Control Grip",
+"Granulated Fast Grip",
+"Paradise Gen-4 Grip",
+"S-47 Response Grip"
+
+],
+
+
+"Laser":[
+
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"EMT3 Agile Laser",
+"VAS Precision Shift Laser",
+"LTI SwiftPoint Laser"
+
+],
+
+"Stock":[
+"MFS GD-7 Shock Stock",
+"Akita ScorchLink Akimbo",
+"Venomous Stock",
+"Vagabond Stock",
+"Mobile Security Stock",
+"Illicit Motion Stock"
+],
+
+"Fire Mods":[
+
+"Buffer Spring",
+"12 Gauge Short Dragon's Breath",
+"Enhanced Cycle System",
+"12 Gauge Short Slug"
+
+]
+
+
+},
+
+"CBRS-3":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen 9mm Suppressor",
+"Hawker Stabilizer Mk2",
+"Hawker Series 45",
+"Hawker Hybrid .45",
+"Monolithic Suppressor"
+],
+
+"Barrel":[
+"15\" Redwell Parlay Barrel",
+"13\" Tarvos Barrel",
+"13.7\" LTI Subdue Barrel",
+"11\" Gaunt Barrel",
+"14\" Rake Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Vitalize Handstop",
+"Respire Handstop",
+"Lateral Precision Grip",
+"Quickstep Foregrip",
+"Sapper Guard Handstop"
+],
+
+"Magazine":[
+"Redwell Sprocket Mag",
+"MFS Carousel Fast Mag"
+],
+
+"Rear Grip": [
+"Alabaster Grip",
+"Rounder Grip",
+"Squall Control Grip",
+"Intrepid Grip",
+"Ante Grip"
+],
+
+"Stock":[
+"Slipway Stock",
+"Corinth Control Stock",
+"Redwell Styx Stock",
+"Casino Light Stock",
+"Diptych Hybrid Stock"
+],
+
+"Laser":[
+"VAS Precision Shift Laser",
+"LTI SwiftPoint Laser",
+"EAM ScatterLine Laser",
+"EMT3 Agile Laser",
+"Redwell Tactical Laser"
+],
+
+"Fire Mods":[
+"9mm Parabellum FMJ",
+"Accelerated Recoil System",
+"9mm Parabellum Overpressured",
+"Bolt Carrier Group"
+]
+
+},
+
+"REV-46":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen .45 Suppressor",
+"Hawker Stabilizer Mk2",
+"Hawker Series 45",
+"Hawker Hybrid .45",
+"Monolithic Suppressor"
+],
+
+"Barrel":[
+"14.9\" Caudal Target Barrel",
+"13\" LTI Dorsal Barrel",
+"11.7\" Tokay Hunter Barrel",
+"12\" Banded Mix Barrel",
+"9.6\" Redwell Anolis Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Ironhold Angled Grip",
+"Force Stabilizer Foregrip",
+"Respire Handstop",
+"Sapper Guard Handstop",
+"Strider Handstop"
+],
+
+"Magazine":[
+"Cawdor Extended Mag",
+"Janus Flip Mag",
+"Redwell Dime Fast Mag",
+"Komodo Drum Mag"
+],
+
+"Rear Grip": [
+"Alpine-Bare Grip",
+"ABT-918 Grip",
+"Refrain Sketch Grip",
+"LTI Integrity Grip",
+"Traversal Grip"
+],
+
+"Stock":[
+"MFS Reforge Flip Stock"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"VAS Precision Shift Laser",
+"EMT3 Agile Laser",
+"LTI SwiftPoint Laser"
+],
+
+"Fire Mods":[
+"Bolt Carrier Group",
+"4.6x30mm Overpressured",
+"Recoil Sync Unit",
+"4.6x30mm FMJ"
+],
+
+},
+"Sturmwolf 45":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen .45 Suppressor",
+"Hawker Stabilizer Mk2",
+"Hawker Series 45",
+"Hawker Hybrid .45",
+"Monolithic Suppressor"
+],
+
+"Barrel":[
+"14.8\" Perigee Barrel",
+"13.2\" Piston Mosiac Barrel",
+"12.3\" Lethal Conflux Barrel",
+"11.5\" LTI Ascendancy Barrel",
+"15\" Regnant Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Zero Shift Handstop",
+"Lateral Precision Grip",
+"Respire Handstop",
+"Quickstep Foregrip",
+"Envoy Foregrip"
+],
+
+"Magazine":[
+"MFS Tigris .40 Cal Mag",
+"Locus Extended Mag",
+"LTI Upend Flip Mag",
+"B-45 Roar Drum"
+],
+
+"Rear Grip": [
+"Sanctum Speed Grip",
+"Aspire Comfort Grip",
+"LTI Pelage Grip",
+"Motley Light Grip",
+"Selene Rover Grip"
+],
+
+"Stock":[
+"Itinerant Light Stock",
+"Corpus-x3 Stock",
+"Mink Stability Stock",
+"Satellite Skeleton Stock",
+"LTI Pride Stock"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"LTI SwiftPoint Laser",
+"EMT3 Agile Laser",
+"VAS Precision Shift Laser"
+],
+
+"Fire Mods":[
+"Bolt Carrier Group",
+".45 Cal Overpressured",
+"Recoil Spring Assembly",
+".45 Cal FMJ",
+".40 Cal Overpressured",
+".40 Cal FMJ"
+]
+
+},
+
+"Ryden 45K":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen .45 Suppressor",
+"Hawker Series 45",
+"Hawker Stabilizer Mk2",
+"Monolithic Suppressor",
+"Hawker Hybrid .45"
+],
+
+"Barrel":[
+"11\" Rauch 6L-R Barrel",
+"9\" Basilisk Barrel",
+"10.5\" Slim-Mod Barrel",
+"10.5\" Greaves Whiptail Barrel",
+"12\" Vienna Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Respire Handstop",
+"Lateral Precision Grip",
+"EAM Lightpath Foregrip",
+"Flowguard Foregrip",
+"Vitalize Handstop"
+],
+
+"Magazine":[
+"Torch Extended Mag",
+"Fraternity Flip Mag",
+"Forward Breach Mag",
+"Breakpoint Fast Mag"
+],
+
+"Rear Grip": [
+"Lennox Grip",
+"Bounty Grip",
+"Excess Grip",
+"Skeletonized Grip",
+"Eruption Grip"
+],
+
+"Stock":[
+"MFS Full Stock+",
+"Collapsible Stock",
+"Ventral Stock",
+"VAS Interlock Stock",
+"SKE-02 Stock"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"VAS Precision Shift Laser",
+"LTI SwiftPoint Laser",
+"EMT3 Agile Laser"
+],
+
+"Fire Mods":[
+"Ryden 45K Sweeper Rig",
+".45 Cal Overpressured",
+"Recoil Sync Unit",
+"Bolt Carrier Group",
+".45 Cal FMJ"
+]
+
+},
+
+"RK-9":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen .45 Suppressor",
+"Hawker Series 45",
+"Hawker Stabilizer Mk2",
+"Hawker Hybrid .45",
+"Monolithic Suppressor"
+],
+
+"Barrel":[
+"13.6\" Mercurial Barrel",
+"12.4\" VAS Tethys Barrel",
+"9.9\" Bowen Cerium Barrel",
+"8.7\" EAM Hollow Barrel",
+"11.3\" Blackstar Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Lateral Precision Grip",
+"Quickstep Foregrip",
+"Envoy Foregrip",
+"Zero Shift Handstop",
+"MFS Ironlung Handstop"
+],
+
+"Magazine":[
+"Alliance Extended Mag",
+"Silverline Flip Mag",
+"Ascot Drum Mag",
+"Compact Void Mag"
+],
+
+"Rear Grip": [
+"Lotus Draw Grip",
+"606-T Skelton Grip",
+"Vega Precision Grip",
+"Raft Ready Grip",
+"Nanopulse Grip"
+],
+
+"Stock":[
+"Nightfall Rapid Stock",
+"Lontra Step Stock",
+"VAS Conduit Stock",
+"Vectra Tactical Stock",
+"VQ-45 Harpy Stock"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"EMT3 Agile Laser",
+"VAS Precision Shift Laser",
+"LTI SwiftPoint Laser"
+],
+
+"Fire Mods":[
+"9mm Parabellum Overpressured",
+"Accelerated Recoil System",
+"9mm Parabellum FMJ",
+"Enhanced Cycle System"
+]
+
+},
+
+"Razor 9mm":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen 9mm Suppressor",
+"H-mm Precision Comp",
+"Hawker Stabilizer Mk2",
+"Monolithic Suppressor",
+"Hawker Ported Comp"
+
+],
+
+"Barrel":[
+"13\" RL-Genesys Barrel",
+"9.5\" Synthesis Barrel",
+"9\" Heron Barrel",
+"10\" Razor Impact Barrel",
+"12\" MFS Sidewinder Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Lateral Precision Grip",
+"Vitalize Handstop",
+"Respire Handstop",
+"EAM Lightpath Foregrip",
+"EAM Steady-90 Grip"
+],
+
+"Magazine":[
+"Strikeface Extended Mag I",
+"Hawkline Fast Mag I",
+"Bolt Strike Fast Mag II",
+"Zealot Extended Mag II"
+],
+
+"Rear Grip": [
+"Haste Ribbed Grip",
+"ReadFlex Grip",
+"EAM Pushback Grip",
+"Vice Grip",
+"Microdot Recovery Grip"
+],
+
+"Stock":[
+"Talos Pad",
+"RWL Stability Pad",
+"Constrictor Pad",
+"Renegade Pad",
+"Serpent Pad"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"EMT3 Agile Laser",
+"VAS Precision Shift Laser",
+"Redwell Tactical Laser",
+"LTI SwiftPoint Laser"
+],
+
+"Fire Mods":[
+"9mm Parabellum Overpressured",
+"Accelerated Recoil System",
+"9mm Parabellum FMJ",
+"Bolt Carrier Group",
+"Razor 9mm Wildfire Conversion"
+]
+
+},
+
+"Dravec 45":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Bowen .45 Suppressor",
+"Hawker Series 45",
+"Hawker Stabilizer Mk2",
+"Hawker Hybrid .45",
+"Monolithic Suppressor"
+],
+
+"Barrel":[
+"19\" EAM Horizon Barrel",
+"18\" Jetstream Barrel",
+"14\" Verse Barrel",
+"12\" Cloud Barrel",
+"16.5\" Predator Barrel"
+],
+
+"Magazine":[
+"Gator Extended Mag",
+"LockJaw Extended Mag",
+"FrontGate Fast Loader"
+],
+
+"Rear Grip": [
+"QuikArm Grip",
+"Hellx-Tac Grip",
+"Delta Axis Grip",
+"Vantix-8 Grip",
+"Herald-Z1 Grip"
+
+],
+
+"Stock":[
+"EAM Heritage Stock",
+"Serval Q-Step Stock",
+"Endurance LD-6",
+"Converge Tactical Stock",
+"Defiant-45 Skeltal Stock"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"LTI SwiftPoint Laser",
+"VAS Precision Shift Laser",
+"MFS Agile Laser Pro"
+],
+
+"Fire Mods":[
+"Bolt Carrier Group",
+".45 Cal Overpressured",
+"Accelerated Recoil System",
+".45 Cal FMJ"
+]
+
+},
+
+"Carbon 57":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"K&S Compensator",
+"K&S Stalker 57-X",
+"K&S Brake-2B",
+"Monolithic Suppressor",
+"Kuhn Ported Comp"
+],
+
+"Barrel":[
+"14\" Rockleigh Barrel",
+"10.2\" EX-3 Heavy Barrel",
+"8.5\" VAS Radiant Barrel",
+"8.6\" Orbital Light Barrel",
+"11\" Greaves Repose Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Quickstep Foregrip",
+"Respire Handstop",
+"Vitalize Handstop",
+"Lateral Precision Grip",
+"Sapper Guard Handstop"
+],
+
+"Magazine":[
+"Carbon 57 Fabricator Mag",
+"MFS Renown Plus Mag",
+"Bowen Sideline Extended",
+"Compact-246 Fast Mag"
+],
+
+"Rear Grip": [
+"Bombus Quick Grip",
+"Remus Sprint Grip",
+"Dulcet Control Grip",
+"Puck-57 Grip",
+"Goliath Steady Grip"
+],
+
+"Stock":[
+"Hammer Platoon Pad",
+"Heavy Bound Pad",
+"Oberon Tactical Pad",
+"Graph-Aero Stock",
+"Bowen Resolute Pad"
+],
+
+"Laser":[
+"Redwell Tactical Laser",
+"EAM ScatterLine Laser",
+"EMT3 Agile Laser",
+"LTI SwiftPoint Laser",
+"VAS Precision Shift Laser"
+],
+
+"Fire Mods":[
+"Accelerated Recoil System",
+"5.7x28mm Overpressured",
+"Enhanced Cycle System",
+"5.7x28mm FMJ"
+]
+
+},
+
+"MPC-25":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"LTI Reflex",
+	"Greaves Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"EAM Dyad xL",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves AccuSpot 3x",
+	"Kepler Ultra 4x",
+	"PrismaTech Turbo 4x",
+	"VAS Duo Hybrid Sight",
+	"Bowen X-25 IR",
+	"EAM Dual Zoom"
+],
+"Muzzle":[
+"LTI Stentorian Brake",
+"Redwell Shade-X Suppressor",
+"K&S Stalker 57-X",
+"K&S Compensator",
+"K&S Brake-2B",
+"Kuhn Ported Comp",
+"Monolithic Suppressor",
+],
+
+"Barrel":[
+"8.6\" MFS Stratus-X Barrel",
+"14.5\" VAS Ashe Barrel",
+"13.1\" RazorBack Barrel",
+"10.4\" Hydra Barrel",
+"12\" Toxin Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"VAS Drift Lock Foregrip",
+"Zero Shift Handstop",
+"Respire Handstop",
+"Quickstep Foregrip",
+"Flowguard Foregrip"
+],
+
+"Magazine":[
+"Sustain-25 Extended Mag",
+"MPC OVerload Drum",
+"Coachwhip Fast Mag",
+"Racer-T Fast MAG II"
+],
+
+"Rear Grip": [
+"Quickshift Grip",
+"Torque Prime Grip",
+"Vassal Stability Grip",
+"Photonic Adaptive Grip",
+"Magnate Grip"
+],
+
+"Stock":[
+"Viper Wire Stock",
+"K-1 Pedal Stock",
+"Medusa Stock",
+"VAS Tactical Scale Stock",
+"Arid Full Stock"
+],
+
+"Laser":[
+"EAM ScatterLine Laser",
+"Redwell Tactical Laser",
+"LTI SwiftPoint Laser",
+"EMT3 Agile Laser",
+"VAS Precision Shift Laser",
+"MPC-25 ContraBloom Laser"
+],
+
+"Fire Mods":[
+"Bolt Carrier Group",
+"5.56x30mm Overpressured",
+"Recoil Sync Unit",
+"5.56x30mm FMJ"
+]
+
+},
+
+"SG-12":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"Kepler-Pro Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves Accuspot 3x"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Akita Full Bore-12",
+"HKO Supperessor",
+"Breacher Onyx Brake",
+"Monolithic Suppressor",
+"Fang Modified Choke"
+],
+
+"Barrel":[
+"20\" Hawker Reach Barrel",
+"17\" Universal Barrel",
+"19\" Lockshot Barrel",
+"15\" EAM-Mini Cut Barel",
+"18\" Crit-Strike Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Redwell Dash Handstop",
+"Ironhold Angled Grip",
+"Force Stabilizer Handstop",
+"Sapper Guard Handstop"
+],
+
+"Magazine":[
+"H-Comb Extended Mag",
+"Collie Flip Mag",
+"Streamline Fast Mag",
+"Bowen Bighorn Drum"
+],
+
+"Rear Grip": [
+"EAM Buffer Grip",
+"Align-Lite Grip",
+"Dashbound Grip",
+"LTI DawnVoid Grip",
+"Dropzone Grip"
+],
+
+"Stock":[
+"Beadline Tactical Pad",
+"B3-Dragstep Pad",
+"Control Frame Pad",
+"Overrun Pad",
+"Anchor Pad"
+],
+
+"Laser":[
+"3mW Motion Strike Laser",
+"5mw Lockstep Laser",
+"Convergence Box Laser",
+"2mw Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"MFS Pulse Fire Taclight"
+],
+
+"Fire Mods":[
+"Accelerated Recoil System",
+"12 Gauge Dragon's Breath",
+"LW Trigger",
+"12 Gauge Slug"
+]
+
+},
+
+"M10 Breacher":{
+"Optic":[
+	"FANG HoverPoint ELO",
+	"LTI Mini",
+	"VAS MicroFlex",
+	"Lethal Tools ELO",
+	"EAM Micro Dot",
+	"VAS LED",
+	"Kepler-Pro Red Dot",
+	"K&S Slim Reflex",
+	"EAM xL Reflex",
+	"PrismaTech Digital Holo",
+	"EMT3 Holo Mk2",
+	"Solaris Holo-IR",
+	"Kepler T-Range Holo",
+	"LTI Target Finder v2",
+	"Millimeter Scanner",
+	"Redwell 30-S 2x",
+	"Greaves Accuspot 3x"
+],
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Supperessor",
+"Redwell Agency Suppressor",
+"Breacher Precision Choke",
+"Monolithic Suppressor",
+"M10 CQB Choke",
+"Breacher Onyx Brake"
+],
+
+"Barrel":[
+"17\" Overload Barrel",
+"15.5\" Light Barrel",
+"17.4\" Redwell-5K Barrel",
+"19.8\" Bull Barrel",
+"14\" Zephyr-R Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Zero Shift Handstop",
+"Force Stabilizer Handstop",
+"Redwell Dash Handstop",
+"EAM Steady-90 Grip"
+],
+
+"Stock":[
+"M10 Breacher Argus Lever",
+"MFS  XK-Lite Stock",
+"No Stock",
+"R-54 Padded Stock",
+"Collapsible Stock",
+"SF-7X Stock",
+"M10 Light Grip",
+"LW Skeleton Stock"
+],
+
+"Laser":[
+"5mw Lockstep Laser",
+"2mw Adaptive Tacial Laser",
+"3mW Motion Strike Laser",
+"Convergence Box Laser",
+"1mW Instinct Laser Array"
+],
+
+"Fire Mods":[
+"Pump Guide Rod",
+"Buffer Spring",
+"12 Gauge Dragon's Breath",
+"12 Gauge Slug"
+]
+
+},
+
+"Sokol 545":{
+"Optic":[
+"FANG Hoverpoint ELO",
+"Lethal Tools ELO",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"K&S Slim Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Kepler T-Range Holo",
+"Solaris Holo-IR",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrismaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"Greaves Ultra Zoom",
+"Kepler Custom WVT-08",
+"Circuit-Z Rangefinder"
+],
+
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"SWF Tishina-11",
+"EMT3 Compensator",
+"Eclipse 7.62 Brake",
+"EMT3 Ported-70",
+"Monolithic Suppressor"
+],
+
+"Barrel":[
+"20\" SWF Tartarus Barrel",
+"18.2\" Primer Barrel",
+"16.8\" Fixative Mix Barrel",
+"15.6\" Stolos Short Barrel",
+"18.2\" Parlous Heavy Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"LTI Missive Grip",
+"H-Lock Foregrip",
+"Enhance-32 Handstop",
+"Strider Handstop",
+"Envoy Foregrip",
+"Parallel Foregrip"
+],
+
+"Magazine":[
+"Invective Expansion Mag",
+"Clepen Fast Mag",
+"Nevis-K Bulk Magazine",
+"Ludens Speed Mag",
+"Samarskly Overdrive Belt"
+],
+
+"Rear Grip":[
+"Pythian-VI Grip",
+"Rennen Grip",
+"Hoover Precision Grip",
+"Eldritch Ergo Grip",
+"SWF Garrote Grip"
+],
+
+"Stock":[
+"Voda Flounce Stock",
+"Echnida Aim Stock",
+"Taction Control Stock",
+"Milton Tactical Stock",
+"Callow Mix Stock"
+],
+
+"Laser":[
+"Convergence Box Laser",
+"2mw Adaptive Tactical Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser",
+"5mw Lockstep Laser"
+],
+
+"Fire Mods":[
+"MFS 48-Dread Burst Mod",
+"5.45 Overpressured",
+"Buffer Spring",
+"5.45 FMJ"
+]
+
+},
+
+"MK.78":{
+"Optic":[
+"FANG Hoverpoint ELO",
+"Lethal Tools ELO",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"K&S Slim Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Kepler T-Range Holo",
+"Solaris Holo-IR",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrismaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"Greaves Ultra Zoom",
+"Kepler Custom WVT-08",
+"Circuit-Z Rangefinder"
+],
+
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Greaves A-762",
+"RL-7.62 Compensator",
+"Bowen Modulator 7.62",
+"Titan 7.62 Compensator",
+"Monolithic Suppressor"
+
+],
+
+"Barrel":[
+"17\" Bowen Moon Barrel",
+"20\" Mach-78 Barrel",
+"15\" Skylance Barrel",
+"18.5\" Titan Hybrid Barrel",
+"22\" Impulse HB-762 Barrel",
+"14\" Kore Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Bowen Sentry Foregrip",
+"Enhance-32 Handstop",
+"Ironhold Angled Grip",
+"Quickstep Foregrip",
+"EAM Steady-90 Grip",
+"Parallel Foregrip"
+],
+
+"Magazine":[
+"MFS Heatshield Belt Fed",
+"Swift Feed Fast Belt",
+"Gravepack Extended Belt",
+"Payload Belt Extension"
+],
+
+"Rear Grip":[
+"Trailbaze Grip",
+"Bowen Thrust Grip",
+"LTI Precision Grip",
+"Fleet-G2 Grip",
+"Hades Looper-X Grip"
+],
+
+"Stock":[
+"MK.78 Lightframe PDW Conversion",
+"Bowen Light Stock",
+"Shock Shield Stock",
+"Charon Light Stock",
+"Scatter Skeletal Stock",
+"SwiftGuard Stock"
+],
+
+"Laser":[
+"Convergence Box Laser",
+"2mw Adaptive Tactical Laser",
+"5mw Lockstep Laser",
+"1mW Instinct Laser Array",
+"3mW Motion Strike Laser"
+],
+
+"Fire Mods":[
+"Bolt Carrier Group",
+"7.62 Nato Overpressured",
+"Accelerated Recoil System",
+"7.62 NATO FMJ"
+]
+
+},
+
+"XM325":{
+"Optic":[
+"FANG Hoverpoint ELO",
+"Lethal Tools ELO",
+"VAS LED",
+"Kepler-Pro Red Dot",
+"LTI Reflex",
+"K&S Slim Reflex",
+"PrismaTech Digital Holo",
+"EMT3 Holo Mk2",
+"Kepler T-Range Holo",
+"Solaris Holo-IR",
+"EAM Dyad xL",
+"LTI Target Finder v2",
+"Millimeter Scanner",
+"Redwell 30-S 2x",
+"Greaves AccuSpot 3x",
+"Kepler Ultra 4x",
+"PrismaTech Turbo 4x",
+"VAS Duo Hybrid Sight",
+"Bowen X-25 IR",
+"EAM Dual Zoom",
+"Greaves Ultra Zoom",
+"Kepler Custom WVT-08",
+"Circuit-Z Rangefinder"
+],
+
+"Muzzle":[
+"LTI Stenorian Brake",
+"Redwell Shade-X Suppressor",
+"Greaves A-762",
+"Titan-R 7.62 Compensator",
+"RL-7.62 Compensator",
+"Monolithic Suppressor",
+"Redwell 7.62 Brake"
+
+],
+
+"Barrel":[
+"24\" Fractal-LRB Barrel",
+"22\" Hermes FLuted Barrel",
+"18\" RistRauch S-100 Barrel",
+"19.3\" R-566 Chief Barrel",
+"20\" Rist-76 Nova Barrel"
+],
+
+"Underbarrel":[
+"VAS Convergence Foregrip",
+"Sentry Pro Handstop",
+"Respire Handstop",
+"Strider Handstop",
+"Flowguard Foregrip",
+"Parallel Foregrip",
+"Lateral Precision Grip"
+],
+
+"Magazine":[
+"Sawblade Drum Mag",
+"Wessl Fast Belt",
+"Enforcer Extended Belt",
+"Leyden Spark Belt Fed"
+],
+
+"Rear Grip":[
+"Elysian Quick Grip",
+"Causeway Grip",
+"Luclus-90 Grip",
+"Induction Grip",
+"L1-Command Grip"
+
+],
+
+"Stock":[
+"XM325 Titan Wield",
+"VG-O Light Stock",
+"RX-7 Shock Stock",
+"Rist Rauch Recon Stock",
+"Aegis-X40 Stock",
+"2R-Mobility Stock"
+],
+
+"Laser":[
+"MFS Motion Strike Laser",
+"2mw Adaptive Tactical Laser",
+"5mw Lockstep Laser",
+"Convergence Box Laser",
+"1mW Instinct Laser Array"
+],
+
+"Fire Mods":[
+"5,56 Caseless Overpressured",
+"Accelerate Recoil System",
+"Bolt Carrier Group",
+"5.56 Caseless FMJ"
+]
+
+}
+
+
+
+};
+
+
+
+const challenges = [
+
+"No Pack-a-Punch until Round 15",
+"Mystery Box Only",
+"Wall Weapons Only",
+"No Armor Upgrades",
+"First Wonder Weapon Only",
+"No Self Revive",
+"Melee Until Round 10",
+"No Ammo Mods",
+"One Perk Every 5 Rounds",
+"Exfil at Round 31",
+"Keep Starting Weapon Entire Game",
+"No Challenge"
+
+];
+
+
+
+
+// Disabled lists
+
+let disabledWeapons = [];
+
+let disabledCategories = [];
+
+let disabledGobblegumCategories = [];
+
+let disabledGobblegums = [];
+
+
+
+let disabledAttachmentCategories = [];
+
+let disabledAttachments = [];
+
+let attachmentsEnabled = true;
+
+
+
+const STORAGE_KEY = "bo7ZombiesRandomizerSettings";
+
+
+
+// Save current settings to localStorage
+
+function saveSettings(){
+
+
+const settings = {
+
+disabledWeapons,
+disabledCategories,
+disabledGobblegumCategories,
+disabledGobblegums,
+disabledAttachmentCategories,
+disabledAttachments,
+attachmentsEnabled
+
+};
+
+
+
+try{
+
+localStorage.setItem(
+STORAGE_KEY,
+JSON.stringify(settings)
+);
+
+}
+catch(e){
+
+console.warn("Could not save settings:", e);
+
+}
+
+
+}
+
+
+
+
+
+// Load saved settings from localStorage
+
+function loadSettings(){
+
+
+try{
+
+const saved =
+localStorage.getItem(STORAGE_KEY);
+
+
+
+if(!saved){
+
+return;
+
+}
+
+
+
+const settings = JSON.parse(saved);
+
+
+
+disabledWeapons =
+settings.disabledWeapons || [];
+
+
+
+disabledCategories =
+settings.disabledCategories || [];
+
+
+
+disabledGobblegumCategories =
+settings.disabledGobblegumCategories || [];
+
+
+
+disabledGobblegums =
+settings.disabledGobblegums || [];
+
+
+
+disabledAttachmentCategories =
+settings.disabledAttachmentCategories || [];
+
+
+
+disabledAttachments =
+settings.disabledAttachments || [];
+
+
+
+attachmentsEnabled =
+settings.attachmentsEnabled !== undefined
+? settings.attachmentsEnabled
+: true;
+
+
+}
+catch(e){
+
+console.warn("Could not load settings:", e);
+
+
+}
+
+
+}
+
+
+
+
+
+// Reset all settings back to defaults
+
+function resetSettings(){
+
+
+disabledWeapons = [];
+
+disabledCategories = [];
+
+disabledGobblegumCategories = [];
+
+disabledGobblegums = [];
+
+
+
+disabledAttachmentCategories = [];
+
+disabledAttachments = [];
+
+attachmentsEnabled = true;
+
+
+
+try{
+
+localStorage.removeItem(STORAGE_KEY);
+
+}
+catch(e){
+
+console.warn("Could not clear settings:", e);
+
+}
+
+
+
+createSettings();
+
+
+}
+
+
+
+
+
+
+
+// Crypto secure random
+
+function secureRandom(max){
+
+
+if(max <= 0){
+
+throw new Error("Invalid random range");
+
+}
+
+
+
+const maxUint32 = 0x100000000;
+
+
+const limit =
+maxUint32 - (maxUint32 % max);
+
+
+
+const buffer = new Uint32Array(1);
+
+
+
+do{
+
+crypto.getRandomValues(buffer);
+
+}
+
+while(buffer[0] >= limit);
+
+
+
+return buffer[0] % max;
+
+
+}
+
+
+
+
+
+
+function random(array){
+
+return array[
+secureRandom(array.length)
+];
+
+}
+
+
+
+
+
+
+
+// Weapon randomizer
+
+function randomWeapon(){
+
+
+let availableWeapons=[];
+
+
+
+for(let category in weaponCategories){
+
+
+if(!disabledCategories.includes(category)){
+
+
+availableWeapons.push(
+...weaponCategories[category]
+);
+
+
+}
+
+
+}
+
+
+
+availableWeapons =
+availableWeapons.filter(
+weapon =>
+!disabledWeapons.includes(weapon)
+);
+
+
+
+if(availableWeapons.length === 0){
+
+return "No weapons enabled";
+
+}
+
+
+
+return random(availableWeapons);
+
+
+}
+
+
+
+
+
+
+
+// GobbleGum randomizer
+
+function gobbleRoll(){
+
+
+let availableGums=[];
+
+
+
+for(let rarity in gobblegumCategories){
+
+
+
+if(!disabledGobblegumCategories.includes(rarity)){
+
+
+
+availableGums.push(
+...gobblegumCategories[rarity]
+);
+
+
+
+}
+
+
+}
+
+
+
+availableGums =
+availableGums.filter(
+gum =>
+!disabledGobblegums.includes(gum)
+);
+
+
+
+if(availableGums.length === 0){
+
+return "No GobbleGums enabled";
+
+}
+
+
+
+if(availableGums.length < 5){
+
+return availableGums.join(", ");
+
+}
+
+
+
+let selected=[];
+
+
+
+while(selected.length < 5){
+
+
+let gum=random(availableGums);
+
+
+
+if(!selected.includes(gum)){
+
+
+selected.push(gum);
+
+
+}
+
+
+
+}
+
+
+
+return selected.join(", ");
+
+
+}
+// Attachment randomizer - one per enabled category, scoped to the rolled weapon
+
+// Weapon-specific conditional rules: when a given attachment is picked
+
+// in a given category, certain other categories become unavailable
+
+// (e.g. a conversion kit that removes the stock/rear-grip slots)
+
+const attachmentSpecialRules = {
+
+
+"AK-27":{
+
+
+"Barrel":{
+
+
+"AK-27 Battle-Scar Conversion Kit":{
+
+excludeCategories: ["Rear Grip", "Stock"]
+
+},
+
+
+"_default":{
+
+excludeCategories: ["Comb"]
+
+}
+
+
+}
+
+
+},
+
+
+"X9 Maverick":{
+
+
+"Barrel":{
+
+
+"X9 Maverick Javelin Assembly":{
+
+excludeCategories: ["Muzzle"]
+
+}
+
+
+}
+
+
+},
+
+
+"MK35 ISR":{
+
+
+"Barrel":{
+
+
+"14\" MFS Nightfall Suppressor":{
+
+excludeCategories: ["Muzzle"]
+
+},
+
+
+"14\" Nightfall Suppressed Barrel":{
+
+excludeCategories: ["Muzzle"]
+
+}
+
+
+}
+
+
+},
+
+
+"Maddox RFB":{
+
+
+"Barrel":{
+
+
+"13\" MFS Echo-Fire Barrel":{
+
+excludeCategories: ["Muzzle"]
+
+}
+
+
+}
+
+
+},
+
+
+"MXR-17":{
+
+
+"Stock":{
+
+
+"VAS TH-09 Stock":{
+
+excludeCategories: ["Rear Grip"]
+
+},
+
+
+"_default":{
+
+excludeCategories: ["Comb"]
+
+}
+
+
+}
+
+
+},
+
+
+"DS20 Mirage":{
+
+
+"Underbarrel":{
+
+
+"DS20 Mirage Dual Fire Kit":{
+
+excludeCategories: ["Optic"]
+
+},
+
+
+"Mirage Tandem Launcher":{
+
+excludeItems: { "Laser": ["2mW Adaptive Tactical Laser"] }
+
+}
+
+
+}
+
+
+},
+
+
+"VST":{
+
+
+"Fire Mods":{
+
+
+"MFS 5.56M Defense Conversion":{
+
+excludeItems: { "Magazine": ["Amplify Extended Mag 1", "Divest Fast Mag", "Avarice Extended Mag 2"] }
+
+},
+
+
+"_default":{
+
+excludeItems: { "Magazine": ["MFS Kodiak Extended Mag", "MFS Sol Fast Mag", "MFS Glacial Extended Mag"] }
+
+}
+
+
+}
+
+
+},
+
+
+"Sturmwolf 45":{
+
+
+"Fire Mods":{
+
+
+".45 Cal Overpressured":{
+
+excludeItems: { "Magazine": ["MFS Tigris .40 Cal Mag"] }
+
+}
+
+
+}
+
+
+},
+
+
+"Kogot-7":{
+
+
+"Stock":{
+
+
+"MFS Kogot-7 Akimbo":{
+
+excludeCategories: ["Underbarrel"]
+
+}
+
+
+}
+
+
+},
+
+
+"Echo 12":{
+
+
+"Fire Mods":{
+
+
+"Echo-12 Backlash Launcher":{
+
+excludeCategories: ["Magazine"],
+excludeItems: { "Barrel": ["18.7\" Magellan Dual Barrel", "16.1\" Proton Barrel", "17.3\" Nero-Twin Barrel", "18\" MFS Greyhound Barrel"] }
+
+}
+
+}
+
+
+},
+
+"MK.78":{
+
+
+"Stock":{
+
+
+"MK.78 Lightframe PDW Conversion":{
+
+excludeItems: { "Barrel": ["17\" Bowen Moon Barrel", "20\" Mach-78 Barrel", "15\" Skylance Barrel", "18.5\" Titan Hybrid Barrel", "22\" Impulse HB-762 Barrel"] }
+
+}
+
+}
+
+
+},
+
+"XM325": {
+
+"Stock": {
+
+
+"XM325 Titan Wield":{
+excludeCategories: ["Magazine", "Underbarrel"]
+
+
+}
+
+}
+
+
+}
+
+};
+
+
+
+// Fixed display order for attachment categories in generated results.
+
+// Rear Grip and Comb share the same slot in this order since a weapon
+
+// only ever has one or the other (or occasionally both). Any category
+
+// not listed here is appended after these, in whatever order it
+
+// appears in the data.
+
+const ATTACHMENT_CATEGORY_ORDER = [
+
+"Optic",
+"Muzzle",
+"Barrel",
+"Underbarrel",
+"Magazine",
+"Rear Grip",
+"Comb",
+"Stock",
+"Laser",
+"Fire Mods"
+
+];
+
+
+
+function rollAttachments(weaponName){
+
+
+let weaponData =
+attachmentsByWeapon[weaponName];
+
+
+
+if(!weaponData){
+
+return `No attachment data for ${weaponName} yet`;
+
+}
+
+
+
+const MAX_ATTACHMENTS = 8;
+
+
+
+// Gather every category that's enabled and has at least
+
+// one available (non-disabled) item to roll, walking the
+
+// categories in the fixed display order (with any extra
+
+// weapon-specific categories tacked on at the end)
+
+let orderedCategories =
+ATTACHMENT_CATEGORY_ORDER.filter(
+category => weaponData.hasOwnProperty(category)
+);
+
+
+
+for(let category in weaponData){
+
+
+if(!orderedCategories.includes(category)){
+
+
+orderedCategories.push(category);
+
+
+}
+
+
+}
+
+
+
+let eligible = [];
+
+
+
+for(let i=0; i<orderedCategories.length; i++){
+
+
+let category = orderedCategories[i];
+
+
+if(disabledAttachmentCategories.includes(category)){
+
+continue;
+
+}
+
+
+
+let available =
+weaponData[category].filter(
+item =>
+!disabledAttachments.includes(`${weaponName}::${item}`)
+);
+
+
+
+if(available.length === 0){
+
+continue;
+
+}
+
+
+
+eligible.push({ category, available });
+
+
+}
+
+
+
+if(eligible.length === 0){
+
+return "No attachments enabled";
+
+}
+
+
+
+// Pre-roll any category that has special rules attached to one
+
+// of its items, so we know up front whether picking that item
+
+// should exclude other categories from this roll
+
+let weaponRules =
+attachmentSpecialRules[weaponName] || {};
+
+
+
+let lockedPicks = {};
+
+let excludeCategories = [];
+
+let excludeItemsMap = {};
+
+
+
+eligible.forEach(slot=>{
+
+
+let categoryRules = weaponRules[slot.category];
+
+
+
+if(!categoryRules){
+
+return;
+
+}
+
+
+
+let pick = random(slot.available);
+
+
+
+lockedPicks[slot.category] = pick;
+
+
+
+let rule =
+categoryRules[pick] || categoryRules["_default"];
+
+
+
+if(rule && rule.excludeCategories){
+
+
+excludeCategories =
+excludeCategories.concat(rule.excludeCategories);
+
+
+}
+
+
+
+if(rule && rule.excludeItems){
+
+
+for(let targetCategory in rule.excludeItems){
+
+
+if(!excludeItemsMap[targetCategory]){
+
+excludeItemsMap[targetCategory] = [];
+
+}
+
+
+
+excludeItemsMap[targetCategory] =
+excludeItemsMap[targetCategory].concat(
+rule.excludeItems[targetCategory]
+);
+
+
+}
+
+
+}
+
+
+});
+
+
+
+// Remove any category excluded by a triggered rule, and strip out
+
+// any individually-excluded items from categories that are still
+
+// eligible (dropping the category entirely if that empties it)
+
+let filtered =
+eligible
+.filter(slot => !excludeCategories.includes(slot.category))
+.map(slot=>{
+
+
+if(!excludeItemsMap[slot.category]){
+
+return slot;
+
+}
+
+
+
+let trimmedAvailable =
+slot.available.filter(
+item => !excludeItemsMap[slot.category].includes(item)
+);
+
+
+
+return { category: slot.category, available: trimmedAvailable };
+
+
+})
+.filter(slot => slot.available.length > 0);
+
+
+
+if(filtered.length === 0){
+
+return "No attachments enabled";
+
+}
+
+
+
+// If this weapon has more eligible slots than the max,
+
+// randomly pick which slots actually roll this time.
+
+// Categories with a locked (pre-rolled) pick are guaranteed
+
+// to stay, since their outcome is what drove the exclusions.
+
+let locked =
+filtered.filter(
+slot => lockedPicks.hasOwnProperty(slot.category)
+);
+
+
+
+let unlocked =
+filtered.filter(
+slot => !lockedPicks.hasOwnProperty(slot.category)
+);
+
+
+
+let selected = filtered;
+
+
+
+if(filtered.length > MAX_ATTACHMENTS){
+
+
+let pool = [...unlocked];
+
+let extra = [];
+
+
+
+while(
+locked.length + extra.length < MAX_ATTACHMENTS &&
+pool.length > 0
+){
+
+
+let index = secureRandom(pool.length);
+
+
+
+extra.push(pool[index]);
+
+
+
+pool.splice(index, 1);
+
+
+}
+
+
+
+selected = [...locked, ...extra];
+
+
+}
+
+
+
+// Whatever ended up selected, always present it in the fixed
+
+// category order (capping/locking above may have grouped
+
+// slots out of order)
+
+selected.sort(
+(a, b) =>
+orderedCategories.indexOf(a.category) -
+orderedCategories.indexOf(b.category)
+);
+
+
+
+let lines =
+selected.map(slot=>{
+
+
+let value =
+lockedPicks.hasOwnProperty(slot.category)
+? lockedPicks[slot.category]
+: random(slot.available);
+
+
+
+return `${slot.category}: ${value}`;
+
+
+});
+
+
+
+if(lines.length === 0){
+
+return "No attachments enabled";
+
+}
+
+
+
+return lines.join("<br>");
+
+
+}
+// Toggle individual weapon
+
+function toggleWeapon(weapon, enabled){
+
+
+if(enabled){
+
+
+disabledWeapons =
+disabledWeapons.filter(
+w => w !== weapon
+);
+
+
+}
+else{
+
+
+if(!disabledWeapons.includes(weapon)){
+
+
+disabledWeapons.push(weapon);
+
+
+}
+
+
+}
+
+
+
+// Find this weapon's category so the category-level
+
+// block/checkbox stays in sync with the individual toggle
+
+for(let category in weaponCategories){
+
+
+if(weaponCategories[category].includes(weapon)){
+
+
+if(enabled && disabledCategories.includes(category)){
+
+
+disabledCategories =
+disabledCategories.filter(
+c => c !== category
+);
+
+
+}
+
+
+
+syncCategoryCheckbox(category);
+
+
+
+break;
+
+
+}
+
+
+}
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+// Reflect a category's checkbox as checked / unchecked / indeterminate
+
+// based on how many of its weapons are individually disabled
+
+function syncCategoryCheckbox(category){
+
+
+let weapons = weaponCategories[category];
+
+
+
+let disabledCount =
+weapons.filter(
+w => disabledWeapons.includes(w)
+).length;
+
+
+
+let checkbox =
+document.querySelector(
+`input[data-category="${category}"]`
+);
+
+
+
+if(!checkbox){
+
+return;
+
+}
+
+
+
+if(disabledCount === 0){
+
+checkbox.checked = true;
+checkbox.indeterminate = false;
+
+}
+else if(disabledCount === weapons.length){
+
+checkbox.checked = false;
+checkbox.indeterminate = false;
+
+}
+else{
+
+checkbox.checked = false;
+checkbox.indeterminate = true;
+
+}
+
+
+}
+
+
+
+
+
+
+// Toggle weapon categories
+
+function toggleCategory(category, enabled){
+
+
+
+let categoryCheckbox =
+document.querySelector(
+`input[data-category="${category}"]`
+);
+
+
+
+if(categoryCheckbox){
+
+categoryCheckbox.indeterminate = false;
+
+}
+
+
+
+let weapons =
+weaponCategories[category];
+
+
+
+weapons.forEach(weapon=>{
+
+
+let checkbox =
+document.querySelector(
+`input[data-weapon="${weapon}"]`
+);
+
+
+
+if(checkbox){
+
+checkbox.checked = enabled;
+
+}
+
+
+
+if(enabled){
+
+
+disabledWeapons =
+disabledWeapons.filter(
+w=>w!==weapon
+);
+
+
+}
+else{
+
+
+if(!disabledWeapons.includes(weapon)){
+
+
+disabledWeapons.push(weapon);
+
+
+}
+
+
+}
+
+
+
+});
+
+
+
+
+if(enabled){
+
+
+disabledCategories =
+disabledCategories.filter(
+c=>c!==category
+);
+
+
+}
+else{
+
+
+if(!disabledCategories.includes(category)){
+
+
+disabledCategories.push(category);
+
+
+}
+
+
+}
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+
+
+// Toggle GobbleGum rarity
+
+function toggleGobbleCategory(rarity, enabled){
+
+
+
+let rarityCheckbox =
+document.querySelector(
+`input[data-rarity="${rarity}"]`
+);
+
+
+
+if(rarityCheckbox){
+
+rarityCheckbox.indeterminate = false;
+
+}
+
+
+
+let gums =
+gobblegumCategories[rarity];
+
+
+
+gums.forEach(gum=>{
+
+
+let checkbox =
+document.querySelector(
+`input[data-gum="${gum}"]`
+);
+
+
+
+if(checkbox){
+
+checkbox.checked = enabled;
+
+}
+
+
+
+if(enabled){
+
+
+disabledGobblegums =
+disabledGobblegums.filter(
+g=>g!==gum
+);
+
+
+}
+else{
+
+
+if(!disabledGobblegums.includes(gum)){
+
+
+disabledGobblegums.push(gum);
+
+
+}
+
+
+}
+
+
+});
+
+
+
+
+if(enabled){
+
+
+disabledGobblegumCategories =
+disabledGobblegumCategories.filter(
+r=>r!==rarity
+);
+
+
+}
+else{
+
+
+if(!disabledGobblegumCategories.includes(rarity)){
+
+
+disabledGobblegumCategories.push(rarity);
+
+
+}
+
+
+}
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+
+
+// Toggle individual GobbleGum
+
+function toggleGobblegum(gum, enabled){
+
+
+if(enabled){
+
+
+disabledGobblegums =
+disabledGobblegums.filter(
+g => g !== gum
+);
+
+
+}
+else{
+
+
+if(!disabledGobblegums.includes(gum)){
+
+
+disabledGobblegums.push(gum);
+
+
+}
+
+
+}
+
+
+
+for(let rarity in gobblegumCategories){
+
+
+if(gobblegumCategories[rarity].includes(gum)){
+
+
+if(enabled && disabledGobblegumCategories.includes(rarity)){
+
+
+disabledGobblegumCategories =
+disabledGobblegumCategories.filter(
+r => r !== rarity
+);
+
+
+}
+
+
+
+syncRarityCheckbox(rarity);
+
+
+
+break;
+
+
+}
+
+
+}
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+// Reflect a rarity's checkbox as checked / unchecked / indeterminate
+
+// based on how many of its gums are individually disabled
+
+function syncRarityCheckbox(rarity){
+
+
+let gums = gobblegumCategories[rarity];
+
+
+
+let disabledCount =
+gums.filter(
+g => disabledGobblegums.includes(g)
+).length;
+
+
+
+let checkbox =
+document.querySelector(
+`input[data-rarity="${rarity}"]`
+);
+
+
+
+if(!checkbox){
+
+return;
+
+}
+
+
+
+if(disabledCount === 0){
+
+checkbox.checked = true;
+checkbox.indeterminate = false;
+
+}
+else if(disabledCount === gums.length){
+
+checkbox.checked = false;
+checkbox.indeterminate = false;
+
+}
+else{
+
+checkbox.checked = false;
+checkbox.indeterminate = true;
+
+}
+
+
+}
+
+
+
+
+
+
+
+// Toggle whether attachments are generated at all
+
+function toggleAttachmentsEnabled(enabled){
+
+
+attachmentsEnabled = enabled;
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+
+
+// Toggle attachment category (applies across every weapon that has it)
+
+function toggleAttachmentCategory(category, enabled){
+
+
+
+let attCategoryCheckbox =
+document.querySelector(
+`input[data-attcategory="${category}"]`
+);
+
+
+
+if(attCategoryCheckbox){
+
+attCategoryCheckbox.indeterminate = false;
+
+}
+
+
+
+for(let weapon in attachmentsByWeapon){
+
+
+
+let items =
+attachmentsByWeapon[weapon][category];
+
+
+
+if(!items){
+
+continue;
+
+}
+
+
+
+items.forEach(item=>{
+
+
+let key = `${weapon}::${item}`;
+
+
+
+let checkbox =
+document.querySelector(
+`input[data-attachment="${key}"]`
+);
+
+
+
+if(checkbox){
+
+checkbox.checked = enabled;
+
+}
+
+
+
+if(enabled){
+
+
+disabledAttachments =
+disabledAttachments.filter(
+a=>a!==key
+);
+
+
+}
+else{
+
+
+if(!disabledAttachments.includes(key)){
+
+
+disabledAttachments.push(key);
+
+
+}
+
+
+}
+
+
+});
+
+
+
+}
+
+
+
+
+if(enabled){
+
+
+disabledAttachmentCategories =
+disabledAttachmentCategories.filter(
+c=>c!==category
+);
+
+
+}
+else{
+
+
+if(!disabledAttachmentCategories.includes(category)){
+
+
+disabledAttachmentCategories.push(category);
+
+
+}
+
+
+}
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+
+
+// Toggle individual attachment (scoped to a specific weapon)
+
+function toggleAttachment(weapon, item, enabled){
+
+
+let key = `${weapon}::${item}`;
+
+
+
+if(enabled){
+
+
+disabledAttachments =
+disabledAttachments.filter(
+a => a !== key
+);
+
+
+}
+else{
+
+
+if(!disabledAttachments.includes(key)){
+
+
+disabledAttachments.push(key);
+
+
+}
+
+
+}
+
+
+
+let weaponData = attachmentsByWeapon[weapon];
+
+
+
+for(let category in weaponData){
+
+
+if(weaponData[category].includes(item)){
+
+
+if(enabled && disabledAttachmentCategories.includes(category)){
+
+
+disabledAttachmentCategories =
+disabledAttachmentCategories.filter(
+c => c !== category
+);
+
+
+}
+
+
+
+syncAttachmentCategoryCheckbox(category);
+
+
+
+break;
+
+
+}
+
+
+}
+
+
+
+saveSettings();
+
+
+}
+
+
+
+
+
+// Reflect an attachment category's checkbox as checked / unchecked /
+
+// indeterminate based on how many matching items (across all weapons
+
+// that have this category) are individually disabled
+
+function syncAttachmentCategoryCheckbox(category){
+
+
+let total = 0;
+
+let disabledCount = 0;
+
+
+
+for(let weapon in attachmentsByWeapon){
+
+
+let items =
+attachmentsByWeapon[weapon][category];
+
+
+
+if(!items){
+
+continue;
+
+}
+
+
+
+items.forEach(item=>{
+
+
+total++;
+
+
+
+if(disabledAttachments.includes(`${weapon}::${item}`)){
+
+
+disabledCount++;
+
+
+}
+
+
+});
+
+
+}
+
+
+
+let checkbox =
+document.querySelector(
+`input[data-attcategory="${category}"]`
+);
+
+
+
+if(!checkbox){
+
+return;
+
+}
+
+
+
+if(disabledCount === 0){
+
+checkbox.checked = true;
+checkbox.indeterminate = false;
+
+}
+else if(disabledCount === total){
+
+checkbox.checked = false;
+checkbox.indeterminate = false;
+
+}
+else{
+
+checkbox.checked = false;
+checkbox.indeterminate = true;
+
+}
+
+
+}
+
+
+
+
+
+
+
+
+// Build settings menu
+
+function createSettings(){
+
+
+const box =
+document.getElementById("settingsMenu");
+
+
+
+box.innerHTML =
+"<h3 class='category-title'>🔫 Weapon Categories</h3>";
+
+
+
+
+
+// Weapon category toggles
+
+for(let category in weaponCategories){
+
+
+
+let div=document.createElement("div");
+
+
+div.className="weapon";
+
+
+
+let catChecked =
+!disabledCategories.includes(category)
+? "checked" : "";
+
+
+
+div.innerHTML=`
+
+
+<span>${category}</span>
+
+
+<input
+type="checkbox"
+${catChecked}
+data-category="${category}"
+onchange="toggleCategory('${category}',this.checked)"
+>
+
+
+`;
+
+
+
+box.appendChild(div);
+
+
+
+syncCategoryCheckbox(category);
+
+
+
+}
+
+
+
+
+
+
+
+box.innerHTML +=
+"<h3 class='category-title'>🔫 Individual Weapons</h3>";
+
+
+
+
+
+// Individual weapons
+
+for(let category in weaponCategories){
+
+
+
+let title=document.createElement("h4");
+
+
+title.textContent=category;
+
+
+box.appendChild(title);
+
+
+
+
+
+weaponCategories[category].forEach(weapon=>{
+
+
+let div=document.createElement("div");
+
+
+div.className="weapon";
+
+
+
+let weaponChecked =
+!disabledWeapons.includes(weapon)
+? "checked" : "";
+
+
+
+div.innerHTML=`
+
+
+<span>${weapon}</span>
+
+
+<input
+type="checkbox"
+${weaponChecked}
+data-weapon="${weapon}"
+onchange="toggleWeapon('${weapon}',this.checked)"
+>
+
+
+`;
+
+
+
+box.appendChild(div);
+
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+
+box.innerHTML +=
+"<h3 class='category-title'>🍬 GobbleGum Rarities</h3>";
+
+
+
+
+
+
+// GobbleGum rarity toggles
+
+for(let rarity in gobblegumCategories){
+
+
+
+let div=document.createElement("div");
+
+
+div.className="weapon";
+
+
+
+let rarityChecked =
+!disabledGobblegumCategories.includes(rarity)
+? "checked" : "";
+
+
+
+div.innerHTML=`
+
+
+<span>${rarity}</span>
+
+
+<input
+type="checkbox"
+${rarityChecked}
+data-rarity="${rarity}"
+onchange="toggleGobbleCategory('${rarity}',this.checked)"
+>
+
+
+`;
+
+
+
+box.appendChild(div);
+
+
+
+syncRarityCheckbox(rarity);
+
+
+
+}
+
+
+
+
+
+box.innerHTML +=
+"<h3 class='category-title'>🍬 Individual GobbleGums</h3>";
+
+
+
+
+
+// Individual GobbleGums
+
+for(let rarity in gobblegumCategories){
+
+
+
+let title=document.createElement("h4");
+
+
+title.textContent=rarity;
+
+
+box.appendChild(title);
+
+
+
+
+
+gobblegumCategories[rarity].forEach(gum=>{
+
+
+let div=document.createElement("div");
+
+
+div.className="weapon";
+
+
+
+let gumChecked =
+!disabledGobblegums.includes(gum)
+? "checked" : "";
+
+
+
+div.innerHTML=`
+
+
+<span>${gum}</span>
+
+
+<input
+type="checkbox"
+${gumChecked}
+data-gum="${gum}"
+onchange="toggleGobblegum('${gum}',this.checked)"
+>
+
+
+`;
+
+
+
+box.appendChild(div);
+
+
+
+});
+
+
+
+}
+
+
+
+
+
+box.innerHTML +=
+"<h3 class='category-title'>🔧 Attachments</h3>";
+
+
+
+
+
+// Master attachments enable toggle
+
+let masterDiv=document.createElement("div");
+
+
+masterDiv.className="weapon";
+
+
+
+masterDiv.innerHTML=`
+
+
+<span>Generate Attachments</span>
+
+
+<input
+type="checkbox"
+${attachmentsEnabled ? "checked" : ""}
+onchange="toggleAttachmentsEnabled(this.checked)"
+>
+
+
+`;
+
+
+
+box.appendChild(masterDiv);
+
+
+
+
+
+// Collect every unique attachment category across all weapons with data
+
+let allAttachmentCategories = [];
+
+
+
+for(let weapon in attachmentsByWeapon){
+
+
+for(let category in attachmentsByWeapon[weapon]){
+
+
+if(!allAttachmentCategories.includes(category)){
+
+
+allAttachmentCategories.push(category);
+
+
+}
+
+
+}
+
+
+}
+
+
+
+
+
+box.innerHTML +=
+"<h4>Attachment Categories</h4>";
+
+
+
+
+
+// Attachment category toggles (applies across every weapon with that slot)
+
+allAttachmentCategories.forEach(category=>{
+
+
+
+let div=document.createElement("div");
+
+
+div.className="weapon";
+
+
+
+let attCatChecked =
+!disabledAttachmentCategories.includes(category)
+? "checked" : "";
+
+
+
+div.innerHTML=`
+
+
+<span>${category}</span>
+
+
+<input
+type="checkbox"
+${attCatChecked}
+data-attcategory="${category}"
+onchange="toggleAttachmentCategory('${category}',this.checked)"
+>
+
+
+`;
+
+
+
+box.appendChild(div);
+
+
+
+syncAttachmentCategoryCheckbox(category);
+
+
+
+});
+
+
+
+
+let resetDiv =
+document.createElement("div");
+
+
+resetDiv.style.marginTop = "20px";
+
+
+resetDiv.innerHTML =
+`<button onclick="resetSettings()">🔄 Reset All Settings</button>`;
+
+
+box.appendChild(resetDiv);
+
+
+
+filterSettings(
+document.getElementById("settingsSearch")
+? document.getElementById("settingsSearch").value
+: ""
+);
+
+
+}
+
+
+
+
+
+// Search/filter the settings menu
+
+function filterSettings(query){
+
+
+query = query.toLowerCase().trim();
+
+
+
+const box =
+document.getElementById("settingsMenu");
+
+
+
+const children =
+Array.from(box.children);
+
+
+
+
+
+// Show/hide individual rows based on match
+
+children.forEach(el=>{
+
+
+if(el.classList.contains("weapon")){
+
+
+let label =
+el.querySelector("span").textContent.toLowerCase();
+
+
+
+let match =
+label.includes(query);
+
+
+
+el.style.display =
+match ? "flex" : "none";
+
+
+}
+
+
+});
+
+
+
+
+
+// Show/hide section headers based on whether their rows have a match
+
+for(let i=0;i<children.length;i++){
+
+
+let el = children[i];
+
+
+
+if(el.tagName === "H3" || el.tagName === "H4"){
+
+
+let stopTags =
+el.tagName === "H3"
+? ["H3"]
+: ["H3","H4"];
+
+
+
+let hasVisible = false;
+
+
+
+for(let j=i+1;j<children.length;j++){
+
+
+let next = children[j];
+
+
+
+if(stopTags.includes(next.tagName)){
+
+break;
+
+}
+
+
+
+if(
+next.classList &&
+next.classList.contains("weapon") &&
+next.style.display !== "none"
+){
+
+hasVisible = true;
+
+break;
+
+}
+
+
+}
+
+
+
+el.style.display =
+hasVisible ? "block" : "none";
+
+
+}
+
+
+}
+
+
+}
+
+
+
+
+
+
+
+
+function openTab(tab){
+
+
+document.getElementById("randomizer").style.display =
+tab === "randomizer" ? "block" : "none";
+
+
+
+document.getElementById("settings").style.display =
+tab === "settings" ? "block" : "none";
+
+
+
+}
+
+
+
+
+
+
+
+
+function roll(){
+
+
+
+let chosenWeapon = randomWeapon();
+
+
+
+document.getElementById("output").innerHTML = `
+
+
+
+<b>🔫 Primary Weapon</b><br>
+
+${chosenWeapon}
+
+
+
+${attachmentsEnabled ? `<br><br><b>🔧 Attachments</b><br>${rollAttachments(chosenWeapon)}` : ""}
+
+
+
+<hr>
+
+
+
+<b>⚔️ Melee</b><br>
+
+${random(melee)}
+
+
+
+<hr>
+
+
+
+<b>🛡️ Field Upgrade</b><br>
+
+${random(fieldUpgrades)}
+
+
+
+<hr>
+
+
+
+<b>💣 Tactical</b><br>
+
+${random(tacticals)}
+
+
+
+<hr>
+
+
+
+<b>💥 Lethal</b><br>
+
+${random(lethals)}
+
+
+
+<hr>
+
+
+
+<b>🍬 GobbleGums</b><br>
+
+${gobbleRoll()}
+
+
+
+<hr>
+
+
+
+<b>🔥 Challenge</b><br>
+
+${random(challenges)}
+
+
+
+`;
+
+
+
+}
+
+
+
+
+loadSettings();
+
+createSettings();
+
+
+
+</script>
+
+
+</body>
+
+</html>
